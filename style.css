@@ -1,0 +1,485 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+```
+
+**Step 3: Make sure your folder structure looks like this:**
+```
+messaging_app/
+├── app.py
+├── database/
+│   └── db.py
+├── routes/
+│   └── auth.py
+├── templates/
+│   ├── signup.html
+│   ├── login.html
+│   └── dashboard.html (CREATE THIS)
+└── static/
+    └── css/
+        └── style.css (CREATE THIS)
+
+/* File attachment styles */
+.attachment-preview { 
+    max-width: 300px; 
+    margin: 10px 0; 
+    border-radius: 12px; 
+    overflow: hidden; 
+    position: relative; 
+}
+
+.attachment-preview img { 
+    width: 100%; 
+    height: auto; 
+    display: block; 
+    border-radius: 8px; 
+    cursor: pointer; 
+    transition: transform 0.2s; 
+}
+
+.attachment-preview img:hover { 
+    transform: scale(1.02); 
+}
+
+/* Document attachment styling */
+.attachment-document { 
+    display: flex; 
+    align-items: center; 
+    padding: 12px 15px; 
+    background: rgba(255, 255, 255, 0.1); 
+    border-radius: 8px; 
+    gap: 12px; 
+    cursor: pointer; 
+    transition: all 0.2s; 
+    text-decoration: none;
+    position: relative;
+}
+
+.attachment-document:hover { 
+    background: rgba(255, 255, 255, 0.2); 
+    transform: translateY(-2px);
+}
+
+/* Sender side (mine) - white text and icons */
+.message.mine .attachment-document { 
+    background: rgba(255, 255, 255, 0.15); 
+}
+
+.message.mine .attachment-document:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.message.mine .attachment-document .attachment-icon {
+    color: white;
+}
+
+.message.mine .attachment-document .attachment-name {
+    color: white;
+}
+
+.message.mine .attachment-document .attachment-size {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.message.mine .attachment-document .attachment-download {
+    color: white;
+}
+
+/* Receiver side (theirs) - purple theme */
+.message.theirs .attachment-document { 
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.message.theirs .attachment-document:hover {
+    background: rgba(102, 126, 234, 0.15);
+}
+
+.message.theirs .attachment-document .attachment-icon {
+    color: #667eea;
+}
+
+.message.theirs .attachment-document .attachment-name {
+    color: #667eea;
+}
+
+.message.theirs .attachment-document .attachment-size {
+    color: rgba(102, 126, 234, 0.7);
+}
+
+.message.theirs .attachment-document .attachment-download {
+    color: #667eea;
+}
+
+/* Common attachment styles */
+.attachment-icon { 
+    font-size: 32px; 
+    min-width: 40px; 
+    text-align: center; 
+}
+
+.attachment-info { 
+    flex: 1; 
+}
+
+.attachment-name { 
+    font-weight: 600; 
+    margin-bottom: 2px; 
+    word-break: break-word; 
+}
+
+.attachment-size { 
+    font-size: 12px; 
+}
+
+.attachment-download { 
+    font-size: 20px; 
+}
+
+/* Hide download icon by default, show only on receiver side on hover */
+.message.mine .attachment-download {
+    display: none;
+}
+
+.message.theirs .attachment-download {
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.message.theirs .attachment-document:hover .attachment-download {
+    opacity: 1;
+}
+
+/* Downloaded state - hide download icon completely */
+.attachment-document.downloaded .attachment-download {
+    display: none;
+}
+
+/* File preview in chat input */
+.file-attachment-preview { 
+    display: none; 
+    padding: 10px 15px; 
+    background: #f0f0f0; 
+    border-radius: 8px; 
+    align-items: center; 
+    gap: 10px; 
+}
+
+.file-attachment-preview.active { 
+    display: flex; 
+}
+
+.file-preview-icon { 
+    font-size: 24px; 
+    color: #667eea; 
+}
+
+.file-preview-info { 
+    flex: 1; 
+}
+
+.file-preview-name { 
+    font-weight: 600; 
+    font-size: 14px; 
+    color: #333; 
+}
+
+.file-preview-size { 
+    font-size: 12px; 
+    color: #666; 
+}
+
+.btn-remove-file { 
+    background: none; 
+    border: none; 
+    color: #dc3545; 
+    cursor: pointer; 
+    font-size: 18px; 
+    padding: 5px 10px; 
+}
+
+/* ===== REPLACE THE MESSAGE ACTIONS STYLES WITH THESE ===== */
+
+/* ===== MESSAGE KEBAB MENU (3 DOTS) ===== */
+.message {
+    margin-bottom: 15px;
+    display: flex;
+    position: relative;
+    clear: both;
+}
+
+.message.mine {
+    justify-content: flex-end;
+}
+
+.message.theirs {
+    justify-content: flex-start;
+}
+
+/* Kebab menu button (3 vertical dots) */
+.message-menu-btn {
+    display: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+}
+
+.message.mine .message-menu-btn {
+    left: -40px;
+}
+
+.message.theirs .message-menu-btn {
+    right: -40px;
+}
+
+.message:hover .message-menu-btn {
+    display: flex;
+}
+
+.message-menu-btn:hover {
+    background: #f5f5f5;
+    border-color: #667eea;
+    transform: translateY(-50%) scale(1.1);
+}
+
+.message-menu-btn i {
+    color: #667eea;
+    font-size: 16px;
+}
+
+/* Dropdown menu */
+.message-menu {
+    display: none;
+    position: absolute;
+    top: 40px;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    min-width: 160px;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.message-menu.show {
+    display: block;
+    animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message-menu-item {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+    color: #333;
+    font-size: 14px;
+}
+
+.message-menu-item:hover {
+    background: #f5f5f5;
+}
+
+.message-menu-item i {
+    width: 18px;
+    text-align: center;
+    color: #667eea;
+    font-size: 14px;
+}
+
+.message-menu-item.danger i {
+    color: #dc3545;
+}
+
+.message-menu-item.danger:hover {
+    background: #fff5f5;
+    color: #dc3545;
+}
+
+/* Star indicator in message time */
+.star-indicator {
+    color: #ffc107;
+    font-size: 12px;
+    margin-left: 5px;
+}
+
+/* Hide menu for deleted messages */
+.message.message-deleted .message-menu-btn,
+.message-deleted .message-menu-btn {
+    display: none !important;
+}
+
+/* ===== MESSAGE BUBBLE (KEEP EXISTING) ===== */
+.message-bubble {
+    max-width: 60%;
+    padding: 10px 15px;
+    border-radius: 18px;
+    word-wrap: break-word;
+    position: relative;
+}
+
+.message.mine .message-bubble {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.message.theirs .message-bubble {
+    background: white;
+    color: #333;
+    border: 1px solid #e0e0e0;
+    border-bottom-left-radius: 4px;
+}
+
+/* ===== MESSAGE TEXT ===== */
+.message-text {
+    word-wrap: break-word;
+    white-space: pre-wrap;
+}
+
+/* ===== DELETED MESSAGE STYLING ===== */
+.message-deleted {
+    opacity: 0.6;
+}
+
+.message-deleted .message-bubble {
+    background: #f5f5f5 !important;
+    color: #999 !important;
+    font-style: italic;
+    border: 1px dashed #ccc !important;
+}
+
+.message-deleted .message-bubble i {
+    margin-right: 5px;
+    color: #999;
+}
+
+/* ===== EDITED MESSAGE LABEL ===== */
+.edited-label {
+    font-size: 10px;
+    opacity: 0.7;
+    font-style: italic;
+    margin-right: 5px;
+    color: inherit;
+}
+
+/* ===== SENDER NAME (FOR GROUP MESSAGES) ===== */
+.sender-name {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    color: #667eea;
+}
+
+.message.mine .sender-name {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* ===== MESSAGE TIME & STATUS ===== */
+.message-time {
+    font-size: 11px;
+    opacity: 0.7;
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.message-status {
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    margin-left: 5px;
+}
+
+.message.mine .message-status i {
+    color: white;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 768px) {
+    .message-menu-btn {
+        width: 28px;
+        height: 28px;
+    }
+    
+    .message.mine .message-menu-btn {
+        left: -35px;
+    }
+    
+    .message.theirs .message-menu-btn {
+        right: -35px;
+    }
+    
+    .message-menu {
+        min-width: 140px;
+    }
+    
+    .message-menu-item {
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+    
+    .message-bubble {
+        max-width: 85%;
+    }
+}
+
+/* ===== HIGHLIGHT ANIMATION ===== */
+@keyframes highlight {
+    0%, 100% { 
+        background-color: transparent; 
+    }
+    50% { 
+        background-color: rgba(102, 126, 234, 0.2);
+        transform: scale(1.02);
+    }
+}
+
+.message.highlight {
+    animation: highlight 2s ease-in-out;
+}
+
+/* ===== MESSAGE INFO MODAL STYLES ===== */
+.message-info-content {
+    padding: 10px 0;
+}
+
+.message-info-content p {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #333;
+}
+
+.message-info-content strong {
+    color: #667eea;
+    margin-right: 8px;
+}
